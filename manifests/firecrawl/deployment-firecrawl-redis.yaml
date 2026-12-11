@@ -28,7 +28,7 @@ spec:
         - 0.0.0.0
         - --appendonly
         - 'yes'
-        image: redis@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+        image: redis@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
         imagePullPolicy: IfNotPresent
         livenessProbe:
           exec:
