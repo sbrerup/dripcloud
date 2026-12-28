@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: video-board
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sbrerup/dripcloud.git
+    targetRevision: HEAD
+    path: manifests/video-board
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: video-board
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

@@ -55,6 +55,12 @@ needs read access to the repository and the cluster needs a pull Secret for the 
 Both are made by hand and live only in the cluster, and that repository's README covers
 them.
 
+## Video board
+
+`apps/video-board.yaml` runs the board where the owner and Claude share ideas for the
+GrumpyPsion videos, on the tailnet at `video-board`. See
+[its README](manifests/video-board/README.md).
+
 ## Talos
 
 The cluster runs on [Talos Linux](https://www.talos.dev/), an immutable,

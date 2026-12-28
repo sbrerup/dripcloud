@@ -1,0 +1,162 @@
+"""The video board: one page and a small JSON store. Standard library only.
+
+GET    /api/board[?rev=N]    all videos and posts; 204 if nothing changed since revision N
+GET    /api/<kind>/<id>      one document (kind: videos, scripts, posts)
+PUT    /api/<kind>/<id>      write the whole document
+PATCH  /api/<kind>/<id>      write some fields; null removes a field
+DELETE /api/<kind>/<id>      delete it; on a video, also its script and posts
+
+Writes need the header X-Board: 1, which another website cannot make a browser send.
+"""
+import json
+import os
+import re
+import signal
+import sqlite3
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+MAX_BODY = 256 * 1024
+DOC = re.compile(r"/api/(videos|scripts|posts)/([A-Za-z0-9][A-Za-z0-9_-]{0,79})")
+
+
+class Store:
+    def __init__(self, path):
+        self.lock = threading.Lock()
+        self.db = sqlite3.connect(path, check_same_thread=False)
+        with self.db:
+            self.db.execute("CREATE TABLE IF NOT EXISTS docs (kind TEXT, id TEXT, body TEXT NOT NULL, PRIMARY KEY (kind, id))")
+            self.db.execute("CREATE TABLE IF NOT EXISTS meta (rev INTEGER NOT NULL)")
+            self.db.execute("INSERT INTO meta SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM meta)")
+
+    def _get(self, kind, id):
+        row = self.db.execute("SELECT body FROM docs WHERE kind = ? AND id = ?", (kind, id)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def _put(self, kind, id, doc):
+        self.db.execute("INSERT OR REPLACE INTO docs VALUES (?, ?, ?)", (kind, id, json.dumps(doc, ensure_ascii=False)))
+        self.db.execute("UPDATE meta SET rev = rev + 1")
+
+    def get(self, kind, id):
+        with self.lock:
+            return self._get(kind, id)
+
+    def put(self, kind, id, doc):
+        with self.lock, self.db:
+            self._put(kind, id, doc)
+        return doc
+
+    def patch(self, kind, id, fields):
+        with self.lock, self.db:
+            doc = self._get(kind, id)
+            if doc is None:
+                return None
+            doc = {k: v for k, v in {**doc, **fields}.items() if v is not None}
+            self._put(kind, id, doc)
+            return doc
+
+    def delete(self, kind, id):
+        with self.lock, self.db:
+            self.db.execute("DELETE FROM docs WHERE kind = ? AND id = ?", (kind, id))
+            if kind == "videos":
+                self.db.execute("DELETE FROM docs WHERE kind = 'scripts' AND id = ?", (id,))
+                self.db.execute("DELETE FROM docs WHERE kind = 'posts' AND json_extract(body, '$.video') = ?", (id,))
+            self.db.execute("UPDATE meta SET rev = rev + 1")
+
+    def board(self, known=None):
+        with self.lock:
+            rev = self.db.execute("SELECT rev FROM meta").fetchone()[0]
+            if str(rev) == known:
+                return None
+            result = {"rev": rev, "videos": [], "posts": []}
+            for kind, id, body in self.db.execute("SELECT kind, id, body FROM docs WHERE kind != 'scripts' ORDER BY id"):
+                result[kind].append({**json.loads(body), "id": id})
+            return result
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    timeout = 30
+    store = None
+    page = b""
+
+    def reply(self, status, body=None, kind="application/json"):
+        if body is not None and not isinstance(body, bytes):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        if body is not None:
+            self.send_header("Content-Type", kind)
+        if status != 204:
+            self.send_header("Content-Length", str(len(body or b"")))
+        self.end_headers()
+        if body and self.command != "HEAD":
+            self.wfile.write(body)
+
+    def fail(self, status, message):
+        self.close_connection = True
+        self.reply(status, {"error": message})
+
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if url.path == "/":
+            return self.reply(200, self.page, "text/html; charset=utf-8")
+        if url.path == "/healthz":
+            self.store.get("videos", "health")
+            return self.reply(200, {"ok": True})
+        if url.path == "/api/board":
+            board = self.store.board(parse_qs(url.query).get("rev", [None])[0])
+            return self.reply(200, board) if board else self.reply(204)
+        match = DOC.fullmatch(url.path)
+        doc = match and self.store.get(*match.groups())
+        return self.reply(200, doc) if doc is not None else self.fail(404, "not found")
+
+    do_HEAD = do_GET
+
+    def write(self):
+        match = DOC.fullmatch(urlsplit(self.path).path)
+        if not match:
+            return self.fail(404, "not found")
+        if self.headers.get("X-Board") != "1":
+            return self.fail(403, "the header X-Board: 1 is missing")
+        if self.command == "DELETE":
+            self.store.delete(*match.groups())
+            return self.reply(204)
+        length = self.headers.get("Content-Length", "")
+        if not length.isdecimal():
+            return self.fail(411, "Content-Length is missing")
+        if int(length) > MAX_BODY:
+            return self.fail(413, "the document is too large")
+        try:
+            doc = json.loads(self.rfile.read(int(length)))
+        except ValueError:
+            return self.fail(400, "the body is not JSON")
+        if not isinstance(doc, dict):
+            return self.fail(400, "the body is not a JSON object")
+        doc.pop("id", None)
+        doc = (self.store.put if self.command == "PUT" else self.store.patch)(*match.groups(), doc)
+        return self.reply(200, doc) if doc is not None else self.fail(404, "not found")
+
+    do_PUT = do_PATCH = do_DELETE = write
+
+    def log_message(self, format, *args):
+        if self.path != "/healthz" and not self.path.startswith("/api/board"):
+            super().log_message(format, *args)
+
+
+def serve(database, page, port):
+    Handler.store = Store(database)
+    Handler.page = Path(page).read_bytes()
+    return ThreadingHTTPServer(("", port), Handler)
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    server = serve(os.environ.get("BOARD_DB", "/data/board.db"), Path(__file__).with_name("index.html"), 8080)
+    print("listening on 8080", flush=True)
+    server.serve_forever()

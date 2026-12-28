@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: video-board
+  labels:
+    app.kubernetes.io/managed-by: argocd
+    app.kubernetes.io/name: video-board
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: video-board
