@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: video-board
+resources:
+  - namespace.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+# The name gets a hash of the content, so a change to the page or the server rolls out by itself.
+configMapGenerator:
+  - name: video-board-app
+    files:
+      - server.py
+      - index.html
