@@ -22,7 +22,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - image: rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69
+      - image: rabbitmq@sha256:af3a0072cf55bac9745554d5655efd2fe88ee796757977040f09b85f5f2bbf62
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
