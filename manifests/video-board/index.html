@@ -5,201 +5,365 @@
 <title>GrumpyPsion video board</title>
 <meta name="theme-color" content="#12382d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2312382d' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23f4efcf' d='M5 3h2v2h2v2h2v2H9v2H7v2H5z'/%3E%3C/svg%3E">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#e3ecdc,#0d1f1a);--card:light-dark(#fff,#17302a);--ink:light-dark(#10271f,#ecf4ea);--soft:light-dark(#47604f,#a9c2b1);
---line:light-dark(#bccfb6,#2c4b41);--top:#12382d;--hard:light-dark(#b8142b,#ff8c95);--wild:light-dark(#5b36b8,#c0a9ff);--go:light-dark(#12382d,#d9f0c8);--goink:light-dark(#fff,#0d1f1a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:light-dark(#e3ecdc,#0d1f1a);--card:light-dark(#fff,#17302a);--under:light-dark(#d3dfcc,#122720);--ink:light-dark(#10271f,#ecf4ea);--soft:light-dark(#47604f,#a9c2b1);
+--line:light-dark(#bccfb6,#2c4b41);--top:#12382d;--cream:#f3f8ec;--hard:light-dark(#b8142b,#ff8c95);--wild:light-dark(#5b36b8,#c0a9ff);--find:light-dark(#7a5200,#f0c46c);
+--go:light-dark(#12382d,#d9f0c8);--goink:light-dark(#fff,#0d1f1a);--nav:0px;--serif:Marcellus,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:clamp(32px,6vw,46px)}h2{font-size:clamp(30px,5vw,42px)}h3{font-size:19px;line-height:1.3;margin:32px 0 8px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--nav)}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;margin:24px 0 6px}
 p{margin:0 0 10px;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
 button,select,input,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-weight:600}
-button.go{background:var(--go);color:var(--goink);border-color:var(--go)}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.go{background:var(--go);color:var(--goink);border-color:var(--go)}
 button:disabled{opacity:.5;cursor:default}
-button[aria-pressed=true]{background:var(--go);color:var(--goink);border-color:var(--go)}
-input,textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
-textarea{min-height:104px;resize:vertical}
+input,textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+textarea{min-height:92px;resize:vertical;display:block}
 :focus-visible{outline:3px solid var(--wild);outline-offset:2px}
 .wrap{padding-inline:max(16px,4vw)}
-header{position:relative;background:var(--top);color:#f3f8ec;overflow:hidden}
-header .wrap{position:relative;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:26px 84px}
-header p{margin:6px 0 0;color:#cfe3cd}
-header svg{position:absolute;inset:auto 0 0;width:100%;height:76px}
-header button{background:#f3f8ec;color:#12382d;border-color:#f3f8ec}
-.tools{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px 8px}.tools input{flex:1 1 220px;max-width:380px}
-.jump{display:flex;gap:6px;overflow-x:auto;padding-block:6px 12px}.jump button{flex:none;border-radius:22px;padding-inline:14px}
-.jump span{font-weight:400;margin-left:4px}
-#cols{display:grid;grid-auto-flow:column;grid-auto-columns:min(84vw,310px);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:max(16px,4vw);padding-bottom:48px;align-items:start}
-.col{scroll-snap-align:start;border-top:3px solid var(--go);padding-top:10px;min-height:240px}
-.col.over{background:var(--line)}
-.col>b{font-size:18px}.col>small{display:block;color:var(--soft);font-size:14px;margin-bottom:10px}
-.card{display:block;width:100%;text-align:left;font-weight:400;padding:14px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:8px}
-.card strong{display:block;font-size:17px;line-height:1.3;margin:4px 0 6px;overflow-wrap:anywhere}
-.card p{font-size:15px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.quiet{min-height:40px;padding:0 8px;border:0;background:none;color:var(--soft);text-decoration:underline;font-weight:600;text-underline-offset:3px;cursor:pointer}
+
+header{background:var(--top);color:var(--cream);display:flex;align-items:center;gap:8px 28px;padding-block:calc(10px + env(safe-area-inset-top)) 10px}
+header h1{font-size:24px}header button{margin-left:auto;background:var(--cream);color:var(--top);border-color:var(--cream);min-height:40px}
+nav{display:flex;gap:4px}
+nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;color:#cfe3cd;text-decoration:none;font-weight:600}
+nav a[aria-current]{background:#ffffff1f;color:#fff}
+nav b{min-width:24px;padding:0 7px;border-radius:12px;background:#f0c46c;color:#2a1c00;font-size:14px;line-height:24px;text-align:center}
+nav b:empty{display:none}
+@media(max-width:700px){:root{--nav:calc(58px + env(safe-area-inset-bottom))}
+ nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--top);padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #ffffff24}
+ nav a{flex:1;justify-content:center}
+ #todo-chips{gap:6px}#todo-chips button{padding-inline:10px}}
+
+main{padding-block:18px 56px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,4vw));padding:2px max(16px,4vw) 14px}
+.chips button{flex:none;min-height:40px;border-radius:20px;padding-inline:14px;gap:6px}.chips span{font-weight:400}
+.chips button[aria-pressed=true]{background:var(--go);color:var(--goink);border-color:var(--go)}
+.tools{display:flex;flex-wrap:wrap;gap:0 16px;align-items:start}.tools input{flex:1 1 240px;max-width:380px;margin-bottom:12px}.tools .chips{flex:0 1 auto}
+.note{color:var(--soft);margin:0 0 14px}
 .meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--soft)}
-.hard,.wild{font-weight:700}.hard{color:var(--hard)}.wild{color:var(--wild)}
-.flag{font-weight:700;color:var(--ink)}
-.none{color:var(--soft);font-size:15px;padding:12px 0}
-#status{padding-block:10px;font-weight:600}
-#detail{max-width:1160px;margin:auto;padding-block:16px 64px}
-#detail .meta{margin:12px 0;font-size:15px}
-.steps{display:flex;gap:6px;overflow-x:auto;padding-block:8px}.steps button{flex:none}
-.lead{font-size:19px;max-width:66ch}
+.meta b{color:var(--ink)}
+.hard{color:var(--hard)!important}.wild{color:var(--wild)!important}.find{color:var(--find)!important}
+
+/* The stack */
+.todo{display:grid;gap:28px 40px;align-items:start}
+@media(min-width:1000px){.todo.more{grid-template-columns:minmax(0,680px) minmax(280px,420px)}.todo.more .pile{margin-inline:0}}
+.pile{position:relative;max-width:680px;width:100%;margin-inline:auto}
+.pile::before,.pile::after{content:"";position:absolute;border:1px solid var(--line);border-radius:14px;background:var(--under);height:60px}
+.pile::before{inset:auto 10px -7px}.pile::after{inset:auto 22px -13px;z-index:-1}
+.pile.one::before,.pile.one::after{content:none}
+.pile{isolation:isolate}
+.top{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:14px;touch-action:pan-y;outline:0}
+.top>.in{padding:18px 20px 6px}
+.top h2{font-size:clamp(25px,5.6vw,32px);margin:6px 0 10px}
+.top.away{transition:transform .17s ease-in,opacity .17s ease-in;opacity:0}
+.top.back{transition:transform .17s ease-out}
+.lead{font-size:18px;max-width:62ch}
+.acts{display:flex;gap:8px;padding:12px 20px 16px;position:sticky;bottom:var(--nav);background:var(--card);border-radius:0 0 14px 14px;z-index:2}
+.acts button{flex:1 1 auto;padding-inline:8px;min-height:50px}
+.hint{position:absolute;top:16px;padding:4px 14px;border-radius:8px;font-weight:700;background:var(--go);color:var(--goink);opacity:0;pointer-events:none;z-index:3}
+.hint.l{right:16px}.hint.r{left:16px}
+.next h2{font-size:22px;margin-bottom:8px}
+.next ul{list-style:none;margin:0;padding:0}
+.next li{display:flex;align-items:center;border-top:1px solid var(--line)}
+.next li>button:first-child{flex:1;display:block;text-align:left;border:0;background:none;padding:10px 0;font-weight:500;border-radius:0}
+.next small{display:block;font-size:14px;color:var(--soft)}
+.x{flex:none;width:44px;padding:0;border:0;background:none;color:var(--soft)}
+.x svg{width:18px;height:18px}
+.done{text-align:center;max-width:560px;margin:0 auto}
+.done svg{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:22px}
+.done h2{font-size:32px;margin-bottom:8px}
+
+/* Research facts */
+.shot{display:block;position:relative;aspect-ratio:16/9;background:var(--under);border-radius:10px;overflow:hidden;margin:4px 0 14px}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot span{position:absolute;right:8px;bottom:8px;background:#0d1f1ae6;color:#fff;font-size:14px;font-weight:600;padding:3px 10px;border-radius:6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
+.facts dt{font-size:14px;line-height:1.3;color:var(--soft);font-weight:500}.facts dd{margin:0;order:-1;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25}
+.facts div{display:flex;flex-direction:column}
+.based{border-left:3px solid var(--find);padding-left:12px;margin:12px 0;color:var(--soft)}
+.links{margin:0 0 12px;padding-left:20px}.links li{margin-bottom:4px}
+
+/* Lists */
+h2.sec{font-size:24px;margin:26px 0 10px;display:flex;gap:10px;align-items:baseline}h2.sec span{font:500 16px Figtree,sans-serif;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card>strong{font-size:18px;line-height:1.3;margin:4px 0 6px;overflow-wrap:anywhere}
+.card>strong a{text-decoration:none}.card>strong a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.card p{font-size:15px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 10px}
+.card .because{color:var(--ink);font-weight:600;margin-bottom:4px}
+.card .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card .foot button{position:relative;z-index:1;min-height:40px;padding-block:4px;font-size:15px}
+.card .shot{margin:-14px -16px 12px;border-radius:12px 12px 0 0;aspect-ratio:2/1}
+.end{margin-top:32px;border-top:1px solid var(--line);padding-top:8px}
+
+/* One idea or find */
+#detail{max-width:1160px;margin:auto}
+#d-head h2{font-size:clamp(28px,5vw,42px);margin:10px 0}
 .two{display:grid;gap:0 48px}@media(min-width:960px){.two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
 .prose{max-width:68ch;white-space:pre-wrap}
-ol,ul{margin:0;padding-left:22px;max-width:68ch}li{margin-bottom:6px;overflow-wrap:anywhere}
-.scene{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-top:1px solid var(--line)}
+ol,.needs{margin:0;padding-left:22px;max-width:68ch}ol li,.needs li{margin-bottom:6px;overflow-wrap:anywhere}
+.scene{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
 .scene>b{font-variant-numeric:tabular-nums}
-dl{margin:0;display:grid;gap:8px}dt{font-size:14px;color:var(--soft);font-weight:600}dd{margin:0;overflow-wrap:anywhere}
-dd.voice{font-size:18px;font-family:Marcellus,Georgia,serif}
+.scene dl{margin:0;display:grid;gap:8px}.scene dt{font-size:14px;color:var(--soft);font-weight:600}.scene dd{margin:0;overflow-wrap:anywhere}
+.scene .voice{font-size:18px;font-family:var(--serif)}
 @media(max-width:560px){.scene{grid-template-columns:minmax(0,1fr)}}
-.post{padding:12px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
-.post.claude{background:none}.post p{white-space:pre-wrap;margin:4px 0 0}
-.post .meta{margin:0!important;justify-content:space-between}
-.post button{min-height:32px;padding:0 8px;border:0;background:none;font-size:14px;text-decoration:underline;color:var(--soft)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-dialog{width:min(560px,calc(100vw - 24px));border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px}
+details{border-top:1px solid var(--line);margin-top:14px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none;gap:8px}
+summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.post{padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-bottom:10px;background:var(--under)}
+.post.claude{background:none}.post p{white-space:pre-wrap;margin:2px 0 0}
+.post .meta{justify-content:space-between;align-items:center}.post .quiet{min-height:28px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.row select{width:auto}
+.say{margin:14px 0}.say label{display:block;font-weight:600;margin-bottom:6px}
+dialog{width:min(560px,calc(100vw - 24px));border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:22px}
 dialog::backdrop{background:#0009}
-dialog label{display:block;font-weight:600;margin-top:14px}dialog h2{font-size:30px}
-#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#12382d;color:#fff;padding:10px 16px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:9}
-#toast button{background:#fff;color:#12382d}
-@media(max-width:700px){.open header{display:none}}
-@media(prefers-reduced-motion:no-preference){.jump{scroll-behavior:smooth}}
+dialog label{display:block;font-weight:600;margin-top:14px}dialog h2{font-size:28px}
+
+/* What just happened, with undo. In the stack it sits above the card, so it never covers the buttons. */
+#toast{background:var(--top);color:#fff;padding:8px 8px 8px 16px;border-radius:10px;border:1px solid #ffffff24}
+#toast .line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+#toast .line span{overflow-wrap:anywhere}
+#toast button{background:none;border-color:#ffffff59;color:#fff;min-height:38px;flex:none;font-size:15px;padding-inline:12px}
+#toast .why{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center;padding:4px 0 4px}#toast .why span{flex:none;color:#cfe3cd;font-size:15px}
+#toast:not(.flow){position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 14px);max-width:560px;margin:auto;z-index:9}
+#toast.flow{max-width:680px;margin:0 auto 14px}
+#toast.flow{grid-column:1/-1;width:100%;margin-bottom:-14px}
+@media(min-width:1000px){.todo.more #toast.flow{max-width:none}}
+#status{font-weight:600;padding-block:10px 0}
+@media(prefers-reduced-motion:reduce){.top.away,.top.back{transition:none}}
 </style>
 </head>
 <body>
-<header><svg id="hills" viewBox="0 0 1200 76" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-<div class="wrap"><div><h1>GrumpyPsion video board</h1><p>Every video, from first idea to produced.</p></div><button id="new">Add an idea</button></div></header>
-
-<main>
+<header class="wrap"><h1>GrumpyPsion</h1>
+<nav aria-label="Views"><a href="#todo">To do <b id="n-todo"></b></a><a href="#videos">Videos</a><a href="#research">Research</a></nav>
+<button id="new">Add an idea</button></header>
 <div id="status" class="wrap" role="status">Loading the board…</div>
-<section id="board">
-<div class="wrap tools"><input id="q" type="search" placeholder="Search ideas" aria-label="Search ideas"><button data-f="" aria-pressed="true">All</button><button data-f="hardcore" aria-pressed="false">Hardcore world</button><button data-f="wild" aria-pressed="false">Outside it</button></div>
-<div class="wrap jump" id="jump"></div>
-<div class="wrap" id="cols"></div>
-</section>
-<section id="view" class="wrap" hidden><div id="detail">
-<div class="row" style="justify-content:space-between"><button id="back">Back to the board</button><button id="tofb">Give feedback</button></div>
-<div id="d-head" style="margin-top:22px"></div>
-<div class="two"><div id="d-script"></div>
-<div><h3>Feedback</h3><div id="d-posts"></div>
-<label for="say" style="font-weight:600">Write to Claude</label>
-<textarea id="say" placeholder="What works, what should change?"></textarea>
-<div class="row"><button class="go" id="send">Send</button></div></div></div>
-</div></section>
+<main class="wrap">
+<div id="toast" role="status" hidden></div>
+<section id="p-todo" hidden><div class="chips" id="todo-chips"></div>
+<div class="todo" id="todo"><div id="stage"></div><div class="next" id="next"></div></div></section>
+<section id="p-videos" hidden><div class="tools"><input id="q-videos" type="search" placeholder="Search all ideas" aria-label="Search all ideas"><div class="chips" id="videos-chips"></div></div><div id="videos"></div></section>
+<section id="p-research" hidden><div class="tools"><input id="q-research" type="search" placeholder="Search the research" aria-label="Search the research"><div class="chips" id="research-chips"></div></div><div id="research"></div></section>
+<section id="p-discarded" hidden><h2 class="sec" style="margin-top:0">Discarded</h2><p class="note">Nothing here is deleted. Claude reads this list to learn what not to suggest.</p><div class="chips" id="discarded-chips"></div><div id="discarded" class="grid"></div></section>
+<section id="p-item" hidden><div id="detail"><a class="btn" id="back" href="#todo">Back</a>
+<div id="d-head" style="margin-top:16px"></div>
+<div class="two"><div id="d-body"></div><div><h3>Conversation</h3><div id="d-posts"></div>
+<div class="say" id="d-say"><label for="say">Write to Claude</label><textarea id="say" placeholder="What works, what should change?"></textarea><div class="row"><button class="go" data-send>Send</button></div></div></div></div></div></section>
 </main>
-
 <dialog id="dlg" aria-labelledby="dlg-h"><form id="form"><h2 id="dlg-h">Add an idea</h2>
 <label for="f-title">Title</label><input id="f-title" required maxlength="140">
 <label for="f-track">Where it plays</label><select id="f-track"><option value="hardcore">In the hardcore world</option><option value="wild">Outside the hardcore world</option></select>
 <label for="f-pitch">The idea</label><textarea id="f-pitch" placeholder="What happens, and why it would be fun"></textarea>
 <div class="row"><button class="go">Save idea</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
-<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script>
 {
-const STATES=[['idea','Idea','New suggestions'],['discussion','In discussion','Being shaped in the thread'],['approved','Approved','Decided; Claude writes the brief'],['filming','Filming','Recording footage'],['editing','Editing','On the editing PC'],['produced','Produced','Finished videos'],['parked','Parked','Not now, kept for later']];
+// ---- Data ----
+const STATES=[['idea','Ideas','Approve','approved'],['discussion','In discussion','Approve','approved'],['approved','Approved','Start filming','filming'],['filming','Filming','Start editing','editing'],['editing','Editing','Mark as produced','produced'],['produced','Produced'],['parked','Parked','Bring back','discussion']];
+const ORDER=['editing','filming','approved','discussion','idea','parked','produced'];
+const WHY={videos:['Not my style','Too much work','Been done','I do not get it'],research:['Not my kind of video','Nothing new','Does not fit the channel','Too vague']};
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const arr=a=>Array.isArray(a)?a:a?[a]:[],name=s=>(STATES.find(x=>x[0]===s)||STATES[0])[1],stateOf=v=>STATES.some(x=>x[0]===v.state)?v.state:'idea';
+const arr=a=>Array.isArray(a)?a:a?[a]:[],now=()=>new Date().toISOString();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let vids=new Map,posts=[],script=null,cur=null,filter='',shown={},edit=null,loaded=false,undo=null,tt;
-const seen=store.get('seen',{}),drafts=store.get('drafts',{});
-const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
-const day=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
-const track=v=>v.track==='wild'?'<span class="wild">Outside the world</span>':'<span class="hard">Hardcore world</span>';
-const thread=id=>posts.filter(p=>p.video===id);
-function flag(v){const t=thread(v.id);if(v.answered===false||t.some(p=>p.by!=='claude'&&p.answered===false))return 'Waiting for Claude';
- const last=t.filter(p=>p.by==='claude').pop();if(last&&last.at>(seen[v.id]||''))return 'New reply';if(v.by==='claude'&&!seen[v.id])return 'New';return ''}
-function toast(m,u){clearTimeout(tt);undo=u||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,8000)}
-async function api(method,path,body){const r=await fetch('/api/'+path,{method,headers:{'X-Board':'1'},body:body&&JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return r.status===204?null:r.json()}
-const put=(p,d)=>api('PUT',p,d),patch=(p,d)=>api('PATCH',p,d),del=p=>api('DELETE',p);
-async function save(f){try{await f()}catch{toast('Could not save. Try again in a moment.');return false}await load();return true}
+const drafts=store.get('drafts',{}),scripts=new Map,later=new Set;
+let items=new Map,gone=new Map,posts=[],gonePosts=[],loaded=false,view='todo',cur=null,last='todo',first=null,edit=null,acting=null;
+const pick={todo:'',videos:'',research:'',discarded:''},open={next:false};
+const state=v=>STATES.find(s=>s[0]===v.state)||STATES[0],get=id=>items.get(id)||gone.get(id),path=it=>it.kind+'/'+it.id;
+const thread=id=>(items.has(id)?posts:gonePosts).filter(p=>p.video===id);
+const waits=it=>it.answered===false||thread(it.id).some(p=>p.by!=='claude'&&p.answered===false);
+// What an item needs from Sebastian: a first look, an answer to Claude, or nothing.
+function need(it){if(waits(it))return '';if(it.kind==='research')return it.kept?reply(it):'research';
+ return it.by==='claude'&&state(it)[0]==='idea'&&!it.kept?'idea':reply(it)}
+function reply(it){const t=thread(it.id),mine=t.filter(p=>p.by!=='claude').pop();
+ return t.some(p=>p.by==='claude'&&!p.fyi&&p.at>(it.handledAt||'')&&p.at>(mine?.at||''))?'reply':''}
+const RANK={reply:0,idea:2,research:3},rank=it=>{const n=need(it);return n==='idea'&&it.hasScript?1:RANK[n]};
+const newest=(a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))||a.id.localeCompare(b.id);
+const todo=()=>[...items.values()].filter(need).sort((a,b)=>(b.id===first)-(a.id===first)||later.has(a.id)-later.has(b.id)||rank(a)-rank(b)||newest(a,b));
 
-function drawBoard(){
- const q=$('q').value.trim().toLowerCase();
- const list=[...vids.values()].filter(v=>(!filter||v.track===filter)&&(!q||[v.title,v.logline].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))||a.id.localeCompare(b.id));
- const by=s=>list.filter(v=>stateOf(v)===s),x=$('cols').scrollLeft;
- $('jump').innerHTML=STATES.map(s=>`<button data-jump="${s[0]}">${s[1]}<span>${by(s[0]).length}</span></button>`).join('');
- $('cols').innerHTML=STATES.map(([s,n,h])=>{const l=by(s),m=shown[s]||20;return `<div class="col" id="col-${s}" data-col="${s}"><b>${n}</b><small>${h}</small>${l.slice(0,m).map(v=>{const f=flag(v);return `<button class="card" draggable="true" data-open="${E(v.id)}"><span class="meta">${track(v)}<span>${E(v.format||'')}</span></span><strong>${E(v.title)}</strong><p>${E(v.logline)}</p><span class="meta" style="margin-top:8px"><span>${v.by==='claude'?'Claude':'Sebastian'}, ${E(day(v.createdAt))}</span>${v.hasScript?'<span class="flag">Full script</span>':''}${v.score?`<span>Reviewer ${E(v.score)}/10</span>`:''}${f?`<span class="flag">${f}</span>`:''}</span></button>`}).join('')||`<p class="none">${loaded?(q||filter?'Nothing matches here.':s==='idea'?'No ideas yet. Add the first one.':'Nothing here yet.'):''}</p>`}${l.length>m?`<button data-more="${s}">Show ${Math.min(20,l.length-m)} more</button>`:''}</div>`}).join('');
- $('cols').scrollLeft=x}
-
-function drawHead(){const v=vids.get(cur);if(!v){$('d-head').innerHTML=loaded?'<p>This idea is no longer on the board.</p>':'';return}
- $('d-head').innerHTML=`<h2>${E(v.title)}</h2><div class="meta">${track(v)}<span>${E([v.format,v.length].filter(Boolean).join(', '))}</span><span>${v.by==='claude'?'Claude':'Sebastian'}, ${E(when(v.createdAt))}</span></div><p class="lead">${E(v.logline)}</p>
- <div class="steps" role="group" aria-label="State">${STATES.map(s=>`<button data-state="${s[0]}" aria-pressed="${stateOf(v)===s[0]}">${s[1]}</button>`).join('')}</div>
- <div class="row">${v.by==='claude'?`<button data-taste="1" aria-pressed="${v.taste===1}">More like this</button><button data-taste="-1" aria-pressed="${v.taste===-1}">Not for me</button>`:'<button data-edit>Edit</button>'}<button data-del>Delete</button></div>${v.brief?`<p style="margin-top:12px">Brief for the editing PC: ${E(v.brief)}</p>`:''}`}
-
-function drawScript(){const s=script;if(!s){$('d-script').innerHTML='<h3>Script</h3><p class="none">Only a headline so far. Ask for the full script in the thread and Claude writes it at the next check.</p>';return}
- const sec=(h,t)=>t?`<h3>${h}</h3><p class="prose">${E(t)}</p>`:'',li=(h,a,g)=>arr(a).length?`<h3>${h}</h3><${g}>${arr(a).map(x=>`<li>${E(x)}</li>`).join('')}</${g}>`:'',r=s.review;
+// ---- Words and pieces ----
+const day=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(d.getFullYear()!==new Date().getFullYear()&&{year:'numeric'})})};
+const when=t=>{const d=new Date(t);return isNaN(d)?'':day(t)+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+const num=n=>n==null?'?':new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:n<1e5?1:0}).format(n);
+const link=(u,t,c='')=>`<a ${c&&`class="${c}"`} href="${E(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+const rich=t=>E(t).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u.replace(/^https?:\/\/(www\.)?/,'')}</a>`);
+const yt=it=>it.type==='term'?'https://www.youtube.com/results?search_query='+encodeURIComponent(it.title):(it.format==='Short'?'https://www.youtube.com/shorts/':'https://www.youtube.com/watch?v=')+encodeURIComponent(it.videoId);
+const label=it=>it.kind==='research'?`<b class="find">${it.type==='term'?'Search term':'Video that blew up'}</b>`:it.track==='wild'?'<b class="wild">Outside the world</b>':'<b class="hard">Hardcore world</b>';
+const title=it=>it.type==='term'?'“'+it.title+'”':it.title;
+const shot=it=>it.type==='breakout'&&it.videoId?link(yt(it),`<img src="https://i.ytimg.com/vi/${encodeURIComponent(it.videoId)}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span>Watch on YouTube</span>`,'shot'):'';
+const facts=l=>`<dl class="facts">${l.map(([n,v])=>`<div><dt>${n}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;
+const para=(h,t)=>t?`<h3>${h}</h3><p class="prose">${rich(t)}</p>`:'';
+function meta(it,first=''){const m=it.kind==='research'?[it.type==='term'?'':[it.format==='Long'?'Long video':it.format,it.length].filter(Boolean).join(', '),it.published&&'Published '+day(it.published)]
+ :[[it.format,it.length].filter(Boolean).join(', '),it.hasScript&&'Full script',it.score&&`Reviewer ${it.score}/10`,(it.by==='claude'?'Claude':'Sebastian')+', '+day(it.createdAt)];
+ return `<div class="meta">${first}${label(it)}${m.filter(Boolean).map(x=>`<span>${E(x)}</span>`).join('')}</div>`}
+function research(it){if(it.type==='term')return facts([['typical views in the first ten',num(it.medianViews)],['from small channels',`${it.smallChannels??'?'} of ${it.of??10}`],['titles with these words',`${it.matching??'?'} of ${it.of??10}`]])
+  +para('Why this term',it.why)+para('A video that answers it',it.takeaway)
+  +(arr(it.examples).length?`<h3>What people find now</h3><ul class="links">${arr(it.examples).map(x=>`<li>${link('https://www.youtube.com/watch?v='+encodeURIComponent(x.id),E(x.title))}, ${num(x.views)} views${x.subs!=null?`, ${num(x.subs)} subscribers`:''}</li>`).join('')}</ul>`:'')
+  +`<p>${link(yt(it),'Search for it on YouTube')}</p>`;
+ return shot(it)+`<p class="lead">${/^https?:\/\//.test(it.channelUrl||'')?link(it.channelUrl,E(it.channel)):E(it.channel)} got ${E(it.times)} times its normal views.</p>`
+  +facts([['views',num(it.views)],['normal for the channel',num(it.median)],['subscribers',num(it.subs)]])+para('Why it may have worked',it.why)+para('What we can take from it',it.takeaway)}
+function based(it){const r=it.from&&get(it.from);return r?`<p class="based">Based on <a href="#v-${E(r.id)}">${E(title(r))}</a>${r.type==='breakout'?`, ${num(r.views)} views from a channel with ${num(r.subs)} subscribers`:''}</p>`:''}
+const post=(p,del)=>`<div class="post ${p.by==='claude'?'claude':''}"><div class="meta"><span><b>${p.by==='claude'?'Claude':'Sebastian'}</b> ${E(when(p.at))}</span>${del&&p.by!=='claude'?`<button class="quiet" data-delpost="${E(p.id)}">Delete</button>`:''}</div><p>${rich(p.text)}</p></div>`;
+function script(s){const li=(h,a,g)=>arr(a).length?`<h3>${h}</h3>${g==='ol'?'<ol>':'<ul class="needs">'}${arr(a).map(x=>`<li>${E(x)}</li>`).join('')}</${g}>`:'',r=s.review;
  const part=(n,t,c='')=>t?`<div><dt>${n}</dt><dd class="${c}">${E(t)}</dd></div>`:'';
- $('d-script').innerHTML=sec('Why make it',s.why)+sec('The first seconds',s.hook)+li('The plot',s.plot,'ol')+
- (arr(s.scenes).length?`<h3>Film script</h3><div class="row" style="margin:0 0 14px"><button data-copy>Copy script</button></div>${arr(s.scenes).map(c=>`<div class="scene"><b>${E(c.time)}</b><dl>${part('Picture',c.visual)}${part('Voice',c.voice,'voice')}${part('Text on screen',c.text)}${part('Sound',c.sound)}</dl></div>`).join('')}`:'')+
- li('What you need',s.needs,'ul')+sec('Thumbnail',s.thumbnail)+sec('Music',s.music)+sec('Description',s.description)+
- (r?`<h3>The reviewer's verdict${r.score?`: ${E(r.score)}/10`:''}</h3><p class="prose">${E(r.verdict)}</p>${arr(r.changes).length?`<p>Changed after the review:</p><ul>${arr(r.changes).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}`:'')}
+ return para('Why make it',s.why)+para('The first seconds',s.hook)+li('The plot',s.plot,'ol')
+ +(arr(s.scenes).length?`<h3>Film script</h3><p><button data-copy>Copy script</button></p>${arr(s.scenes).map(c=>`<div class="scene"><b>${E(c.time)}</b><dl>${part('Picture',c.visual)}${part('Voice',c.voice,'voice')}${part('Text on screen',c.text)}${part('Sound',c.sound)}</dl></div>`).join('')}`:'')
+ +li('What you need',s.needs,'ul')+para('Thumbnail',s.thumbnail)+para('Music',s.music)+para('Description',s.description)
+ +(r?para(`The reviewer's verdict${r.score?`: ${E(r.score)}/10`:''}`,r.verdict)+li('Changed after the review',r.changes,'ul'):'')}
+// The three choices: the left one discards, the right one is the plain yes, the middle one asks for more.
+const middle=it=>it.kind==='research'?['idea','Make an idea']:!['idea','discussion'].includes(state(it)[0])?null:it.hasScript?['approve','Approve']:['script','Ask for script'];
+const acts=it=>{const m=middle(it);return `<div class="acts"><button data-act="discard">Discard</button>${m?`<button data-act="${m[0]}">${m[1]}</button>`:''}<button class="go" data-act="keep">${need(it)==='reply'?'Done':'Keep'}</button></div>`};
+const set=(el,html)=>{if(el.was===html)return false;el.was=html;el.innerHTML=html;return true};
+const chips=(el,where,list)=>set(el,list.map(([k,n,c])=>`<button data-pick="${where}" data-k="${k}" aria-pressed="${pick[where]===k}">${n}${c==null?'':`<span>${c}</span>`}</button>`).join(''));
+const CROSS='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-function drawPosts(){$('d-posts').innerHTML=thread(cur).map(p=>`<div class="post ${p.by==='claude'?'claude':''}"><div class="meta"><span><b>${p.by==='claude'?'Claude':'Sebastian'}</b> ${E(when(p.at))}</span>${p.by==='claude'?'':`<button data-delpost="${E(p.id)}">Delete</button>`}</div><p>${E(p.text)}</p></div>`).join('')||'<p class="none">No feedback yet. Claude reads this thread a few times a day and answers here.</p>'}
+// ---- To do ----
+const GROUP={reply:'Replies',idea:'Ideas',research:'Research'};
+function drawTodo(){const all=todo(),count=k=>all.filter(i=>need(i)===k).length;
+ if(pick.todo&&!count(pick.todo))pick.todo='';
+ const list=pick.todo?all.filter(i=>need(i)===pick.todo):all,it=list[0],rest=list.slice(1),waiting=[...items.values()].filter(waits).length;
+ chips($('todo-chips'),'todo',all.length?[['','All',all.length],...Object.keys(GROUP).filter(count).map(k=>[k,GROUP[k],count(k)])]:[]);
+ $('todo').classList.toggle('more',rest.length>0);
+ const hold=waiting?`${waiting===1?'One card waits':waiting+' cards wait'} for Claude, who answers a few times a day.`:'';
+ if(!it){set($('stage'),loaded?`<div class="done">${HILLS}<h2>Nothing waits for you</h2><p>${hold||'New ideas and research arrive every night.'}</p><p><a href="#videos">See the videos</a></p></div>`:'');set($('next'),'');return}
+ const n=need(it),t=thread(it.id),talk=n==='reply'?t.slice(-2):t.slice(-1);
+ const fresh=set($('stage'),`<div class="pile ${rest.length?'':'one'}"><article class="top" id="top" data-id="${E(it.id)}" tabindex="-1" aria-label="${E(it.title)}"><span class="hint l">Discard</span><span class="hint r">${n==='reply'?'Done':'Keep'}</span><div class="in">${meta(it,n==='reply'?'<b>Claude replied</b>':'')}<h2>${E(title(it))}</h2>`
+ +(it.kind==='research'?research(it):`<p class="lead">${E(it.logline)}</p>${based(it)}`)+talk.map(p=>post(p)).join('')
+ +(n==='reply'?`<div class="say"><label for="ans">Answer</label><textarea id="ans" placeholder="Leave it empty if there is nothing to add"></textarea><div class="row"><button data-send>Send</button></div></div>`:'')
+ +(it.hasScript?`<details data-script="${E(it.id)}"><summary>Read the full script</summary><div></div></details>`:'')
+ +`<div class="row" style="margin-bottom:4px;justify-content:space-between"><a class="quiet btn" href="#v-${E(it.id)}">Open${n==='reply'?'':' and comment'}</a>${rest.length?'<button class="quiet" data-later>Decide later</button>':''}</div></div>${acts(it)}</article></div>`);
+ if(fresh&&$('ans'))$('ans').value=drafts[it.id]||'';
+ const show=open.next?rest:rest.slice(0,8);
+ set($('next'),rest.length?`<h2>Up next</h2><ul>${show.map(i=>`<li><button data-first="${E(i.id)}"><small>${need(i)==='reply'?'Claude replied':label(i)+(i.hasScript?', full script':'')}</small>${E(title(i))}</button><button class="x" data-x="${E(i.id)}" aria-label="Discard ${E(i.title)}">${CROSS}</button></li>`).join('')}</ul>${rest.length>show.length?`<button data-all>Show all ${rest.length}</button>`:''}${hold?`<p class="note" style="margin-top:14px">${hold}</p>`:''}`:hold?`<p class="note" style="text-align:center">${hold}</p>`:'')}
 
-function look(){if(cur&&vids.has(cur)){seen[cur]=new Date().toISOString();store.set('seen',seen)}}
-function route(){const m=location.hash.match(/^#v-([\w-]+)$/),id=m?m[1]:null;
- $('board').hidden=!!id;document.body.classList.toggle('open',!!id);$('view').hidden=!id;
- if(id!==cur){cur=id;script=null;if(id){$('say').value=drafts[id]||'';scrollTo(0,0)}}
- if(id){look();drawHead();drawPosts();loadScript(id)}
- else drawBoard()}
-async function loadScript(id){if(!script)$('d-script').innerHTML='<p class="none">Loading the script…</p>';
- try{const s=await api('GET','scripts/'+id);if(cur===id){script=s;drawScript()}}catch(e){if(cur!==id)return;if(e.status===404){script=null;drawScript()}else if(!script)$('d-script').innerHTML='<p>The script could not be loaded. It is tried again when the board changes.</p>'}}
-const redraw=()=>cur?(drawHead(),drawPosts()):drawBoard();
-async function move(id,s){const v=vids.get(id);if(!v||stateOf(v)===s)return;const old=stateOf(v),to=x=>patch('videos/'+id,{state:x,stateAt:new Date().toISOString()});
- if(await save(()=>to(s)))toast('Moved to '+name(s),()=>save(()=>to(old)))}
-async function remove(id){const v=vids.get(id),t=thread(id);let s=null;
- if(await save(async()=>{try{s=await api('GET','scripts/'+id)}catch(e){if(e.status!==404)throw e}await del('videos/'+id)})){
-  location.hash='';toast('Idea deleted',()=>save(async()=>{await put('videos/'+id,v);if(s)await put('scripts/'+id,s);for(const p of t)await put('posts/'+p.id,p)}))}}
-function asText(){const v=vids.get(cur),s=script;return [v.title,v.logline,'','HOOK: '+(s.hook||''),'',...arr(s.scenes).flatMap(c=>['['+(c.time||'')+']','Picture: '+(c.visual||''),c.voice&&'Voice: '+c.voice,c.text&&'Text: '+c.text,c.sound&&'Sound: '+c.sound,''])].filter(x=>x!==undefined&&x!==null&&x!==false).join('\n')}
-function openForm(v){edit=v||null;const d=v?{t:v.title,k:v.track,p:v.logline}:store.get('newidea',{});$('dlg-h').textContent=v?'Edit the idea':'Add an idea';$('f-title').value=d.t||'';$('f-track').value=d.k||'hardcore';$('f-pitch').value=d.p||'';$('dlg').showModal()}
+// ---- Lists ----
+const has=(it,q)=>!q||[it.title,it.logline,it.why,it.takeaway,it.channel].join(' ').toLowerCase().includes(q);
+function flag(it){const n=need(it);return waits(it)?'Waiting for Claude':n==='reply'?'Claude replied':n?'New, in To do':''}
+function tile(it,foot='',note=''){const f=gone.has(it.id)?'':flag(it),r=it.kind==='research';return `<article class="card">${r?shot(it):''}<div class="meta">${label(it)}${r?'':`<span>${E([it.format,it.length].filter(Boolean).join(', '))}</span>`}${f?`<b>${f}</b>`:''}</div><strong><a href="#v-${E(it.id)}">${E(title(it))}</a></strong>${note&&`<p class="because">${E(note)}</p>`}<p>${E(r?it.takeaway||it.why:it.logline)}</p><div class="foot"><span class="meta">${r?(it.type==='term'?`${num(it.medianViews)} typical views`:`${num(it.views)} views, ${E(it.times)} times normal`):(it.hasScript?'Full script':'')}</span>${foot}</div></article>`}
+const fresh=(n,w)=>n?`<p class="note">${n===1?'One new '+w[0]+' waits':n+' new '+w[1]+' wait'} in <a href="#todo">To do</a>.</p>`:'';
+const bin='<p class="end"><a class="quiet btn" href="#discarded">See what was discarded</a></p>';
+function drawVideos(){const q=$('q-videos').value.trim().toLowerCase(),k=pick.videos;
+ chips($('videos-chips'),'videos',[['','All'],['hardcore','Hardcore world'],['wild','Outside it']]);
+ const all=[...items.values()].filter(i=>i.kind==='videos'),list=all.filter(i=>(q||need(i)!=='idea')&&(!k||i.track===k)&&has(i,q)).sort(newest);
+ set($('videos'),(q?'':fresh(all.filter(i=>need(i)==='idea').length,['idea','ideas']))+(ORDER.map(s=>{const l=list.filter(i=>state(i)[0]===s),d=STATES.find(x=>x[0]===s);
+  return l.length?`<h2 class="sec">${d[1]}<span>${l.length}</span></h2><div class="grid">${l.map(i=>tile(i,d[2]?`<button data-move="${d[3]}" data-id="${E(i.id)}">${d[2]}</button>`:'')).join('')}</div>`:''}).join('')||(loaded?`<p>${q||k?'Nothing matches.':'No videos yet. Keep an idea and it appears here.'}</p>`:''))+bin)}
+function drawResearch(){const q=$('q-research').value.trim().toLowerCase(),k=pick.research;
+ chips($('research-chips'),'research',[['','All'],['breakout','Videos that blew up'],['term','Search terms']]);
+ const all=[...items.values()].filter(i=>i.kind==='research'),list=all.filter(i=>(q||i.kept||waits(i))&&(!k||i.type===k)&&has(i,q)).sort(newest);
+ set($('research'),(q?'':fresh(all.filter(i=>need(i)==='research').length,['find','finds']))+(list.length?`<div class="grid">${list.map(i=>tile(i)).join('')}</div>`:loaded?`<p>${q||k?'Nothing matches.':'Nothing kept yet. Research you keep in To do is collected here.'}</p>`:'')+bin)}
+function drawDiscarded(){const k=pick.discarded,all=[...gone.values()];
+ chips($('discarded-chips'),'discarded',[['','All',all.length],['videos','Ideas',all.filter(i=>i.kind==='videos').length],['research','Research',all.filter(i=>i.kind==='research').length]]);
+ set($('discarded'),all.filter(i=>!k||i.kind===k).sort((a,b)=>String(b.discarded||'').localeCompare(String(a.discarded||''))).map(i=>tile(i,`<button data-restore="${E(i.id)}">Restore</button>`,[i.discarded&&day(i.discarded),i.discardReason].filter(Boolean).join(': '))).join('')||'<p>Nothing has been discarded.</p>')}
 
+// ---- One idea or find ----
+function drawItem(){const it=get(cur);if(!it){set($('d-head'),loaded?'<p>This is no longer on the board.</p>':'');set($('d-body'),'');set($('d-posts'),'');$('d-say').hidden=true;return}
+ const off=gone.has(cur),n=off?'':need(it),video=it.kind==='videos';$('d-say').hidden=off;
+ set($('d-head'),`${meta(it)}<h2>${E(title(it))}</h2>${video?`<p class="lead">${E(it.logline)}</p>${based(it)}`:''}`
+ +(off?`<p>Discarded${it.discarded?' on '+E(day(it.discarded)):''}${it.discardReason?': '+E(it.discardReason):''}.</p><div class="row"><button class="go" data-restore="${E(it.id)}">Restore</button></div>`
+ :`${n?acts(it).replace('class="acts"','class="row"'):''}<div class="row">${video&&n!=='idea'?`<select id="d-state" aria-label="Where the video is">${STATES.map(s=>`<option value="${s[0]}" ${state(it)===s?'selected':''}>${s[1]}</option>`).join('')}</select>`:''}${it.by==='sebastian'?'<button data-edit>Edit</button>':''}${n?'':'<button data-act="discard">Discard</button>'}</div>`)
+ +(it.brief?`<p style="margin-top:12px">Brief for the editing PC: ${E(it.brief)}</p>`:''));
+ const s=scripts.get(cur);
+ set($('d-body'),!video?research(it):s?script(s):it.hasScript?'<p class="note" style="margin-top:20px">Loading the script…</p>':'<h3>Script</h3><p class="note">Only a headline so far.</p>'+(off||n||waits(it)?'':'<button data-act="script">Ask for script</button>'));
+ set($('d-posts'),thread(cur).map(p=>post(p,!off)).join('')||'<p class="note">Nothing written yet. Claude reads this a few times a day and answers here.</p>')}
+async function loadScript(id){try{scripts.set(id,await api('GET','scripts/'+id));return scripts.get(id)}catch(e){return null}}
+
+// ---- Saving ----
+async function api(method,p,body){const r=await fetch('/api/'+p,{method,headers:{'X-Board':'1'},body:body&&JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return r.status===204?null:r.json()}
+const patch=(it,f)=>api('PATCH',path(it),f);
+let tt,undo=null,saving=0;
+function toast(text,back,why){clearTimeout(tt);undo=back||null;const b=$('toast');b.innerHTML=`<div class="line"><span>${E(text)}</span>${back?'<button data-undo>Undo</button>':''}</div>${why?`<div class="why"><span>Why?</span>${WHY[why.kind].map(w=>`<button data-why="${E(w)}">${E(w)}</button>`).join('')}</div>`:''}`;b.why=why;b.hidden=false;place()}
+const place=()=>{const b=$('toast'),flow=view==='todo';clearTimeout(tt);if(!flow)tt=setTimeout(()=>b.hidden=true,9000);b.classList.toggle('flow',flow);flow?$('stage').before(b):document.querySelector('main').prepend(b)};
+async function save(f){saving++;let ok=true;try{await f()}catch{ok=false}saving--;if(!ok)rev='';await load();if(!ok)toast('Could not save that. Try again in a moment.');return ok}
+// Change some fields at once on the screen, then on the server; undo puts the old values back.
+async function change(it,fields,text,{why,also,back}={}){const old=Object.fromEntries(Object.keys(fields).map(k=>[k,it[k]??null]));
+ Object.assign(it,fields);if(fields.discarded){items.delete(it.id);gone.set(it.id,it)}
+ toast(text,()=>save(async()=>{await patch(it,old);await back?.()}),why&&it);draw();
+ return save(async()=>{await patch(it,fields);await also?.()})}
+const handled=it=>[now(),...thread(it.id).map(p=>p.at)].sort().pop();
+const write=(id,text)=>({video:id,by:'sebastian',text,at:now(),answered:false});
+async function act(it,what){if(acting)return;const top=view==='todo'?$('top'):null;
+ if(top&&top.dataset.id===it.id&&!matchMedia('(prefers-reduced-motion:reduce)').matches){acting=true;top.classList.remove('back');top.classList.add('away');top.style.transform=`translateX(${what==='discard'?'-':''}70%)`;await new Promise(r=>setTimeout(r,170));acting=null}
+ const n=need(it),done={kept:it.kept||now(),handledAt:handled(it)},name=title(it);first=null;
+ const ask=(text,said)=>{const id='p-'+Date.now().toString(36),p=write(it.id,text);posts.push({...p,id});return change(it,done,said,{also:()=>api('PUT','posts/'+id,p),back:()=>api('DELETE','posts/'+id)})};
+ if(what==='discard')change(it,{discarded:now()},`Discarded: ${name}`,{why:true});
+ else if(what==='approve')change(it,{...done,state:'approved',stateAt:now()},`Approved: ${name}. Claude writes the brief.`);
+ else if(what==='script')ask('Make the full script, please.',`Asked Claude for the script: ${name}`);
+ else if(what==='idea')ask('Make an idea for the channel out of this, please.',`Asked Claude for an idea: ${name}`);
+ else change(it,done,n==='reply'?`Done: ${name}`:`Kept under ${it.kind==='research'?'Research':'Videos'}: ${name}`);
+ if(view==='item'){if(n||what==='discard')location.hash=last}
+ else if(top){scrollTo({top:0});$('top')?.focus({preventScroll:true})}}
+const move=(it,s)=>change(it,{state:s,stateAt:now(),kept:it.kept||now(),handledAt:handled(it)},`${it.title}: ${STATES.find(x=>x[0]===s)[1].toLowerCase()}`);
+async function restore(it){const f={discarded:null,discardReason:null,...(it.taste===-1&&{taste:null})},old=Object.fromEntries(Object.keys(f).map(k=>[k,it[k]??null]));
+ if(await save(async()=>{await patch(it,f);await loadGone()}))toast(`Back on the board: ${title(it)}`,()=>save(async()=>{await patch(it,old);await loadGone()}))}
+async function send(id,box,b){const text=box.value.trim();if(!text)return box.focus();b.disabled=true;
+ const ok=await save(async()=>{await api('PUT','posts/p-'+Date.now().toString(36),write(id,text));delete drafts[id];store.set('drafts',drafts);if(box.id==='say')box.value=''});
+ b.disabled=false;if(ok)toast('Sent. Claude answers a few times a day.')}
+function form(v){edit=v||null;const d=v?{t:v.title,k:v.track,p:v.logline}:store.get('newidea',{});$('dlg-h').textContent=v?'Edit the idea':'Add an idea';$('f-title').value=d.t||'';$('f-track').value=d.k||'hardcore';$('f-pitch').value=d.p||'';$('dlg').showModal()}
+function asText(v,s){return [v.title,v.logline,'','HOOK: '+(s.hook||''),'',...arr(s.scenes).flatMap(c=>['['+(c.time||'')+']','Picture: '+(c.visual||''),c.voice&&'Voice: '+c.voice,c.text&&'Text: '+c.text,c.sound&&'Sound: '+c.sound,''])].filter(x=>x||x==='').join('\n')}
+
+// ---- Clicks, typing and swipes ----
+const here=el=>get(el.closest('[data-id]')?.dataset.id||cur);
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.open)location.hash='v-'+d.open;
- else if(d.jump){const c=$('cols'),k=$('col-'+d.jump);c.scrollTo({left:k.offsetLeft-c.offsetLeft-parseFloat(getComputedStyle(c).paddingLeft)})}
- else if(d.more){shown[d.more]=(shown[d.more]||20)+20;drawBoard()}
- else if('f' in d){filter=d.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBoard()}
- else if(d.state)move(cur,d.state);
- else if(d.taste){const v=vids.get(cur),n=+d.taste;save(()=>patch('videos/'+cur,{taste:v.taste===n?0:n}))}
- else if('edit' in d)openForm(vids.get(cur));
- else if('del' in d)remove(cur);
- else if(d.delpost){const p=posts.find(x=>x.id===d.delpost);if(p&&await save(()=>del('posts/'+p.id)))toast('Message deleted',()=>save(()=>put('posts/'+p.id,p)))}
- else if('copy' in d){try{await navigator.clipboard.writeText(asText());toast('Script copied')}catch{toast('Copying was blocked here. Select the text instead.')}}});
-$('toast').lastElementChild.onclick=()=>{const u=undo;$('toast').hidden=true;u?.()};
-$('new').onclick=()=>openForm();$('cancel').onclick=()=>$('dlg').close();$('back').onclick=()=>location.hash='';
-$('q').oninput=drawBoard;$('tofb').onclick=()=>{$('say').scrollIntoView({block:'center'});$('say').focus({preventScroll:true})};
-$('say').oninput=()=>{drafts[cur]=$('say').value;store.set('drafts',drafts)};
+ if('pick' in d){pick[d.pick]=d.k;first=null;draw()}
+ else if(d.act)act(here(b),d.act);
+ else if(d.first){first=d.first;draw();scrollTo({top:0});$('top')?.focus({preventScroll:true})}
+ else if('later' in d){const id=here(b).id;first=null;later.delete(id);later.add(id);if(todo().every(i=>later.has(i.id))){later.clear();later.add(id)}draw();scrollTo({top:0});$('top')?.focus({preventScroll:true})}
+ else if(d.x)change(get(d.x),{discarded:now()},`Discarded: ${title(get(d.x))}`,{why:true});
+ else if('all' in d){open.next=true;draw()}
+ else if(d.move)move(here(b),d.move);
+ else if(d.restore)restore(get(d.restore));
+ else if('undo' in d){const u=undo;$('toast').hidden=true;first=null;u?.()}
+ else if(d.why){const it=$('toast').why;it.discardReason=d.why;const back=undo;if(await save(()=>patch(it,{discardReason:d.why})))toast(`Noted: ${d.why}`,back)}
+ else if('send' in d){const box=b.closest('.say').querySelector('textarea');send(here(b).id,box,b)}
+ else if('edit' in d)form(get(cur));
+ else if(d.delpost){const p=posts.find(x=>x.id===d.delpost);if(p&&await save(()=>api('DELETE','posts/'+p.id)))toast('Message deleted',()=>save(()=>api('PUT','posts/'+p.id,p)))}
+ else if('copy' in d){const it=here(b);try{await navigator.clipboard.writeText(asText(it,scripts.get(it.id)||await loadScript(it.id)));toast('Script copied')}catch{toast('Copying was blocked here. Select the text instead.')}}});
+document.addEventListener('change',e=>{if(e.target.id==='d-state')move(get(cur),e.target.value)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='say'||t.id==='ans'){drafts[here(t).id]=t.value;store.set('drafts',drafts)}else if(t.id==='q-videos'||t.id==='q-research')draw()});
+document.addEventListener('toggle',async e=>{const d=e.target;if(!d.dataset?.script||!d.open)return;const box=d.lastElementChild;if(box.innerHTML)return;box.innerHTML='<p class="note">Loading the script…</p>';
+ const s=scripts.get(d.dataset.script)||await loadScript(d.dataset.script);box.innerHTML=s?script(s):'<p>The script could not be loaded. Close this and open it again to retry.</p>';if(!s)d.addEventListener('toggle',()=>box.innerHTML='',{once:true})},true);
+{let s=null;const stage=$('stage'),end=(go)=>{if(!s)return;const {top,dx,on}=s;s=null;if(!on)return;if(go&&Math.abs(dx)>110)act(get(top.dataset.id),dx<0?'discard':'keep');else{top.classList.add('back');top.style.transform='';top.querySelectorAll('.hint').forEach(h=>h.style.opacity=0)}};
+ stage.addEventListener('pointerdown',e=>{const top=e.target.closest('.top');s=null;if(!top||acting||e.pointerType==='mouse'||e.target.closest('textarea')||e.clientX<24||e.clientX>innerWidth-24)return;s={top,x:e.clientX,y:e.clientY,dx:0,on:false}});
+ stage.addEventListener('pointermove',e=>{if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(!s.on){if(Math.abs(dy)>12){s=null;return}if(Math.abs(dx)<12)return;s.on=true;s.top.classList.remove('back')}
+  s.dx=dx;s.top.style.transform=`translateX(${dx}px) rotate(${dx/45}deg)`;s.top.querySelector('.hint.l').style.opacity=Math.min(1,Math.max(0,-dx/110));s.top.querySelector('.hint.r').style.opacity=Math.min(1,Math.max(0,dx/110))});
+ stage.addEventListener('pointerup',()=>end(true));stage.addEventListener('pointercancel',()=>end(false));
+ stage.addEventListener('click',e=>{if(acting)e.preventDefault()},true)}
+$('new').onclick=()=>form();$('cancel').onclick=()=>$('dlg').close();
 $('form').oninput=()=>{if(!edit)store.set('newidea',{t:$('f-title').value,k:$('f-track').value,p:$('f-pitch').value})};
-$('form').onsubmit=async e=>{e.preventDefault();const title=$('f-title').value.trim();if(!title)return;const b=e.submitter;if(b)b.disabled=true;
- const now=new Date().toISOString(),x={title,track:$('f-track').value,logline:$('f-pitch').value.trim()};
- const ok=await save(()=>edit?patch('videos/'+edit.id,x):put('videos/s-'+Date.now().toString(36),{...x,state:'idea',by:'sebastian',format:'',createdAt:now,answered:false}));
- if(b)b.disabled=false;if(ok){if(!edit)store.set('newidea',{});$('dlg').close();toast(edit?'Saved':'Idea added. Claude will answer in its thread.')}};
-$('send').onclick=async()=>{const text=$('say').value.trim(),id=cur;if(!text)return;$('send').disabled=true;const at=new Date().toISOString();
- const ok=await save(()=>put('posts/p-'+Date.now().toString(36),{video:id,by:'sebastian',text,at,answered:false}));
- $('send').disabled=false;if(ok){delete drafts[id];store.set('drafts',drafts);if(cur===id)$('say').value=''}};
-let drag=null;const cols=$('cols'),colAt=e=>e.target.closest?.('.col');
-cols.addEventListener('dragstart',e=>{drag=e.target.dataset?.open;if(drag)e.dataTransfer.setData('text/plain',drag)});
-cols.addEventListener('dragover',e=>{const c=colAt(e);if(!drag||!c)return;e.preventDefault();cols.querySelectorAll('.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
-cols.addEventListener('drop',e=>{const c=colAt(e);if(c&&drag){e.preventDefault();move(drag,c.dataset.col)}});
-cols.addEventListener('dragend',()=>{drag=null;cols.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
-addEventListener('hashchange',route);
+$('form').onsubmit=async e=>{e.preventDefault();const t=$('f-title').value.trim();if(!t)return;const b=e.submitter;if(b)b.disabled=true;
+ const x={title:t,track:$('f-track').value,logline:$('f-pitch').value.trim()};
+ const ok=await save(()=>edit?patch(edit,x):api('PUT','videos/s-'+Date.now().toString(36),{...x,state:'idea',by:'sebastian',format:'',createdAt:now(),answered:false}));
+ if(b)b.disabled=false;if(ok){if(!edit)store.set('newidea',{});$('dlg').close();toast(edit?'Saved':'Idea added. It is under Videos, and Claude answers there.')}};
 
-{const row=(c,base,a,f,o)=>Array.from({length:61},(_,i)=>{const h=Math.round((base+a*Math.sin(i*f+o)+a*.6*Math.sin(i*f*2.3))/8)*8;return `<rect x="${i*20}" y="${76-h}" width="20.5" height="${h}" fill="${c}"/>`}).join('');
-const tree=(x,y)=>`<path d="M${x+8} ${y}h6v26h-6z" fill="#4a3222"/><path d="M${x} ${y-18}h22v18h-22zM${x+5} ${y-26}h12v8h-12z" fill="#3f8a4a"/><path d="M${x+15} ${y-18}h7v18h-7z" fill="#2f6e3c"/>`;
-$('hills').innerHTML='<path d="M985 4h26v26h-26z" fill="#f4efcf"/>'+row('#1c5140',42,14,.23,1)+tree(330,42)+tree(690,40)+'<path d="M806 26h52v30h-52z" fill="#8a6748"/><path d="M798 20h68v8h-68zM808 12h48v8h-48zM820 4h24v8h-24z" fill="#5a3b2a"/><path d="M816 34h10v10h-10zM840 34h10v10h-10z" fill="#ffd98a"/>'+row('#2b6b4c',20,6,.31,0)}
-drawBoard();route();
-const say=t=>{$('status').textContent=t;$('status').hidden=!t};
+// ---- Views and loading ----
+const HILLS=(()=>{const row=(c,base,a,f,o)=>Array.from({length:31},(_,i)=>{const h=Math.round((base+a*Math.sin(i*f+o)+a*.6*Math.sin(i*f*2.3))/8)*8;return `<path fill="${c}" d="M${i*20} ${200-h}h20.5v${h}h-20.5z"/>`}).join('');
+ return `<svg viewBox="0 0 600 200" aria-hidden="true"><path fill="#12382d" d="M0 0h600v200H0z"/><path d="M452 34h34v34h-34z" fill="#f4efcf"/>${row('#1c5140',74,18,.23,1)}<path d="M246 106h64v40h-64z" fill="#8a6748"/><path d="M238 98h80v10h-80zM250 88h56v10h-56zM264 78h28v10h-28z" fill="#5a3b2a"/><path d="M258 118h12v12h-12zM286 118h12v12h-12z" fill="#ffd98a"/><path d="M128 112h8v34h-8z" fill="#4a3222"/><path d="M116 88h32v26h-32zM122 76h20v12h-20z" fill="#3f8a4a"/>${row('#2b6b4c',44,8,.31,0)}</svg>`})();
+function draw(){$('n-todo').textContent=todo().length||'';({todo:drawTodo,videos:drawVideos,research:drawResearch,discarded:drawDiscarded,item:drawItem})[view]()}
+async function route(){const h=location.hash.slice(1),id=h.match(/^v-([\w-]+)$/)?.[1],to=id?'item':['videos','research','discarded'].includes(h)?h:'todo';
+ if(view!=='item')last=view;const moved=to!==view||id!==cur;view=to;cur=id||null;
+ for(const v of ['todo','videos','research','discarded','item'])$('p-'+v).hidden=v!==view;
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(view==='item'?last:view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('back').href='#'+last;place();if(moved){scrollTo(0,0);if(id)$('say').value=drafts[id]||''}
+ draw();
+ if(view==='discarded'||(id&&loaded&&!items.has(id)))await loadGone();
+ if(id&&get(id)?.hasScript&&await loadScript(id))draw()}
+const tag=(b,m)=>{for(const k of ['videos','research'])for(const d of b[k]||[])m.set(d.id,{...d,kind:k});return m};
+async function loadGone(){try{const b=await api('GET','discarded');gone=tag(b,new Map);gonePosts=b.posts}catch{}draw()}
 let rev='',busy=null,again=false;
-async function pull(){try{const b=await api('GET','board?rev='+rev);if(b){rev=b.rev;vids=new Map(b.videos.map(v=>[v.id,v]));posts=b.posts.sort((x,y)=>String(x.at).localeCompare(String(y.at)));const first=!loaded;loaded=true;look();redraw();if(cur&&!first)loadScript(cur)}say('')}catch{say(loaded?'The board cannot be reached, so this may be out of date. It keeps trying.':'The board cannot be reached. Is Tailscale on? It keeps trying.')}}
+const say=t=>{$('status').textContent=t;$('status').hidden=!t};
+async function pull(){try{const b=await api('GET','board?rev='+rev);if(b&&!saving){const start=!loaded,old=rev;rev=b.rev;items=tag(b,new Map);for(const id of items.keys())gone.delete(id);for(const id of scripts.keys())if(id!==cur)scripts.delete(id);posts=b.posts.sort((x,y)=>String(x.at).localeCompare(String(y.at)));loaded=true;
+  if(start)route();else{if(view==='discarded')await loadGone();else draw();if(cur&&old&&get(cur)?.hasScript&&await loadScript(cur))draw()}}say('')}
+ catch{say(loaded?'The board cannot be reached, so this may be out of date. It keeps trying.':'The board cannot be reached. Is Tailscale on? It keeps trying.')}}
 function load(){if(busy){again=true;return busy}return busy=(async()=>{do{again=false;await pull()}while(again)})().finally(()=>busy=null)}
-load();setInterval(()=>{if(!document.hidden)load()},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+addEventListener('hashchange',route);route();load();
+setInterval(()=>{if(!document.hidden)load()},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
 </script>
 </body>
