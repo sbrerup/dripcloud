@@ -51,7 +51,7 @@ class ApiTests(unittest.TestCase):
         self.call("PUT", "/api/scripts/a", {"why": "long"})
         status, board = self.call("GET", "/api/board")
         self.assertEqual(status, 200)
-        self.assertEqual((board["videos"], board["posts"]), ([{"title": "A", "id": "a"}], []))
+        self.assertEqual((board["videos"], board["research"], board["posts"]), ([{"title": "A", "id": "a"}], [], []))
         self.assertEqual(self.call("GET", f"/api/board?rev={board['rev']}")[0], 204)
         self.call("PATCH", "/api/videos/a", {"title": "B"})
         self.assertEqual(self.call("GET", f"/api/board?rev={board['rev']}")[0], 200)
@@ -64,6 +64,30 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.call("DELETE", "/api/videos/a")[0], 204)
         self.assertEqual(self.call("GET", "/api/scripts/a")[0], 404)
         self.assertEqual([p["id"] for p in self.call("GET", "/api/board")[1]["posts"]], ["p2"])
+
+    def test_a_discarded_item_leaves_the_board_with_its_thread_and_comes_back(self):
+        self.call("PUT", "/api/videos/a", {"title": "A"})
+        self.call("PUT", "/api/scripts/a", {"why": "x"})
+        self.call("PUT", "/api/research/r", {"title": "R"})
+        self.call("PUT", "/api/posts/p1", {"video": "a"})
+        self.call("PUT", "/api/posts/p2", {"video": "r"})
+        ids = lambda path: {kind: [d["id"] for d in docs] for kind, docs in self.call("GET", path)[1].items() if kind != "rev"}
+        everything, nothing = {"videos": ["a"], "research": ["r"], "posts": ["p1", "p2"]}, {"videos": [], "research": [], "posts": []}
+        self.assertEqual((ids("/api/board"), ids("/api/discarded")), (everything, nothing))
+        self.call("PATCH", "/api/videos/a", {"discarded": "2026-12-30T08:00:00Z", "discardReason": "Been done"})
+        self.assertEqual(ids("/api/board"), {"videos": [], "research": ["r"], "posts": ["p2"]})
+        self.assertEqual(ids("/api/discarded"), {"videos": ["a"], "research": [], "posts": ["p1"]})
+        self.assertEqual(self.call("GET", "/api/scripts/a"), (200, {"why": "x"}))
+        self.call("PATCH", "/api/research/r", {"discarded": "2026-12-30T08:00:00Z"})
+        self.assertEqual((ids("/api/board"), ids("/api/discarded")), (nothing, everything))
+        for path in ("videos/a", "research/r"):
+            self.call("PATCH", f"/api/{path}", {"discarded": None, "discardReason": None})
+        self.assertEqual((ids("/api/board"), ids("/api/discarded")), (everything, nothing))
+
+    def test_not_for_me_from_the_first_page_counts_as_discarded(self):
+        self.call("PUT", "/api/videos/a", {"title": "A", "taste": -1})
+        self.assertEqual(self.call("GET", "/api/board")[1]["videos"], [])
+        self.assertEqual([v["id"] for v in self.call("GET", "/api/discarded")[1]["videos"]], ["a"])
 
     def test_bad_requests_change_nothing(self):
         before = self.call("GET", "/api/board")

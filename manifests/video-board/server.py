@@ -1,10 +1,14 @@
 """The video board: one page and a small JSON store. Standard library only.
 
-GET    /api/board[?rev=N]    all videos and posts; 204 if nothing changed since revision N
-GET    /api/<kind>/<id>      one document (kind: videos, scripts, posts)
+GET    /api/board[?rev=N]    all videos, research and posts; 204 if nothing changed since revision N
+GET    /api/discarded        the videos and research that were discarded, with their posts
+GET    /api/<kind>/<id>      one document (kind: videos, research, scripts, posts)
 PUT    /api/<kind>/<id>      write the whole document
 PATCH  /api/<kind>/<id>      write some fields; null removes a field
-DELETE /api/<kind>/<id>      delete it; on a video, also its script and posts
+DELETE /api/<kind>/<id>      delete it for good; on a video or research, also its script and posts
+
+Discarding is a write like any other: a video or research with the field `discarded` leaves the
+board and moves to /api/discarded, with its script and thread, until the field is removed again.
 
 Writes need the header X-Board: 1, which another website cannot make a browser send.
 """
@@ -20,7 +24,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 MAX_BODY = 256 * 1024
-DOC = re.compile(r"/api/(videos|scripts|posts)/([A-Za-z0-9][A-Za-z0-9_-]{0,79})")
+DOC = re.compile(r"/api/(videos|research|scripts|posts)/([A-Za-z0-9][A-Za-z0-9_-]{0,79})")
 
 
 class Store:
@@ -61,19 +65,26 @@ class Store:
     def delete(self, kind, id):
         with self.lock, self.db:
             self.db.execute("DELETE FROM docs WHERE kind = ? AND id = ?", (kind, id))
-            if kind == "videos":
+            if kind in ("videos", "research"):
                 self.db.execute("DELETE FROM docs WHERE kind = 'scripts' AND id = ?", (id,))
                 self.db.execute("DELETE FROM docs WHERE kind = 'posts' AND json_extract(body, '$.video') = ?", (id,))
             self.db.execute("UPDATE meta SET rev = rev + 1")
 
-    def board(self, known=None):
+    def board(self, known=None, discarded=False):
+        """What is on the board, or what was discarded from it. A post follows its video or research."""
         with self.lock:
             rev = self.db.execute("SELECT rev FROM meta").fetchone()[0]
             if str(rev) == known:
                 return None
-            result = {"rev": rev, "videos": [], "posts": []}
+            result, away = {"rev": rev, "videos": [], "research": [], "posts": []}, set()
             for kind, id, body in self.db.execute("SELECT kind, id, body FROM docs WHERE kind != 'scripts' ORDER BY id"):
-                result[kind].append({**json.loads(body), "id": id})
+                doc = {**json.loads(body), "id": id}
+                # taste -1 is how the first version of the page stored "Not for me".
+                if kind != "posts" and (doc.get("discarded") or doc.get("taste") == -1):
+                    away.add(id)
+                result[kind].append(doc)
+            for kind, key in (("videos", "id"), ("research", "id"), ("posts", "video")):
+                result[kind] = [doc for doc in result[kind] if (doc.get(key) in away) == discarded]
             return result
 
 
@@ -112,6 +123,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/board":
             board = self.store.board(parse_qs(url.query).get("rev", [None])[0])
             return self.reply(200, board) if board else self.reply(204)
+        if url.path == "/api/discarded":
+            return self.reply(200, self.store.board(discarded=True))
         match = DOC.fullmatch(url.path)
         doc = match and self.store.get(*match.groups())
         return self.reply(200, doc) if doc is not None else self.fail(404, "not found")
