@@ -52,7 +52,7 @@ spec:
         envFrom:
         - configMapRef:
             name: firecrawl-config
-        image: ghcr.io/firecrawl/firecrawl@sha256:a00a64a8117545821c69e163963f6639298608c83d6b0e2630e531c4d5c6c777
+        image: ghcr.io/firecrawl/firecrawl@sha256:199a553e875e8f351030bc1f677c7253dc4be0d0c6970b56c1722f1322d046da
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
