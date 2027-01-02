@@ -5,13 +5,18 @@ GET    /api/discarded        the videos and research that were discarded, with t
 GET    /api/<kind>/<id>      one document (kind: videos, research, scripts, posts)
 PUT    /api/<kind>/<id>      write the whole document
 PATCH  /api/<kind>/<id>      write some fields; null removes a field
-DELETE /api/<kind>/<id>      delete it for good; on a video or research, also its script and posts
+DELETE /api/<kind>/<id>      delete it for good; on a video or research, also its script, picture and posts
+GET    /pictures/<id>        the picture of the video or research with that id, as an image
+
+A picture is written like a document, PUT /api/pictures/<id>, with the fields `type` (such as
+image/jpeg) and `data` (the file in base64). The page shows it once the card has `picture: true`.
 
 Discarding is a write like any other: a video or research with the field `discarded` leaves the
 board and moves to /api/discarded, with its script and thread, until the field is removed again.
 
 Writes need the header X-Board: 1, which another website cannot make a browser send.
 """
+import base64
 import json
 import os
 import re
@@ -24,7 +29,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 MAX_BODY = 256 * 1024
-DOC = re.compile(r"/api/(videos|research|scripts|posts)/([A-Za-z0-9][A-Za-z0-9_-]{0,79})")
+DOC = re.compile(r"/api/(videos|research|scripts|pictures|posts)/([A-Za-z0-9][A-Za-z0-9_-]{0,79})")
+PICTURE = re.compile(r"/pictures/([A-Za-z0-9][A-Za-z0-9_-]{0,79})")
+# Only what a browser shows as a picture and never runs, so no SVG.
+PICTURE_TYPES = ("image/jpeg", "image/png", "image/webp", "image/gif")
 
 
 class Store:
@@ -66,7 +74,7 @@ class Store:
         with self.lock, self.db:
             self.db.execute("DELETE FROM docs WHERE kind = ? AND id = ?", (kind, id))
             if kind in ("videos", "research"):
-                self.db.execute("DELETE FROM docs WHERE kind = 'scripts' AND id = ?", (id,))
+                self.db.execute("DELETE FROM docs WHERE kind IN ('scripts', 'pictures') AND id = ?", (id,))
                 self.db.execute("DELETE FROM docs WHERE kind = 'posts' AND json_extract(body, '$.video') = ?", (id,))
             self.db.execute("UPDATE meta SET rev = rev + 1")
 
@@ -77,7 +85,7 @@ class Store:
             if str(rev) == known:
                 return None
             result, away = {"rev": rev, "videos": [], "research": [], "posts": []}, set()
-            for kind, id, body in self.db.execute("SELECT kind, id, body FROM docs WHERE kind != 'scripts' ORDER BY id"):
+            for kind, id, body in self.db.execute("SELECT kind, id, body FROM docs WHERE kind NOT IN ('scripts', 'pictures') ORDER BY id"):
                 doc = {**json.loads(body), "id": id}
                 # taste -1 is how the first version of the page stored "Not for me".
                 if kind != "posts" and (doc.get("discarded") or doc.get("taste") == -1):
@@ -86,6 +94,13 @@ class Store:
             for kind, key in (("videos", "id"), ("research", "id"), ("posts", "video")):
                 result[kind] = [doc for doc in result[kind] if (doc.get(key) in away) == discarded]
             return result
+
+
+def is_picture(doc):
+    try:
+        return doc.get("type") in PICTURE_TYPES and bool(base64.b64decode(doc["data"], validate=True))
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -125,6 +140,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, board) if board else self.reply(204)
         if url.path == "/api/discarded":
             return self.reply(200, self.store.board(discarded=True))
+        if match := PICTURE.fullmatch(url.path):
+            doc = self.store.get("pictures", match[1])
+            return self.reply(200, base64.b64decode(doc["data"]), doc["type"]) if doc else self.fail(404, "not found")
         match = DOC.fullmatch(url.path)
         doc = match and self.store.get(*match.groups())
         return self.reply(200, doc) if doc is not None else self.fail(404, "not found")
@@ -152,6 +170,8 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(doc, dict):
             return self.fail(400, "the body is not a JSON object")
         doc.pop("id", None)
+        if match[1] == "pictures" and not (self.command == "PUT" and is_picture(doc)):
+            return self.fail(400, "a picture is written whole, with an image type and its data in base64")
         doc = (self.store.put if self.command == "PUT" else self.store.patch)(*match.groups(), doc)
         return self.reply(200, doc) if doc is not None else self.fail(404, "not found")
 

@@ -84,6 +84,7 @@ main{padding-block:18px 56px}
 /* Research facts */
 .shot{display:block;position:relative;aspect-ratio:16/9;background:var(--under);border-radius:10px;overflow:hidden;margin:4px 0 14px}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.pic{display:block;max-width:420px;margin:4px 0 14px}.pic img{display:block;max-width:100%;max-height:70vh;border-radius:10px}
 .shot span{position:absolute;right:8px;bottom:8px;background:#0d1f1ae6;color:#fff;font-size:14px;font-weight:600;padding:3px 10px;border-radius:6px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
 .facts dt{font-size:14px;line-height:1.3;color:var(--soft);font-weight:500}.facts dd{margin:0;order:-1;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25}
@@ -101,7 +102,8 @@ h2.sec{font-size:24px;margin:26px 0 10px;display:flex;gap:10px;align-items:basel
 .card .because{color:var(--ink);font-weight:600;margin-bottom:4px}
 .card .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card .foot button{position:relative;z-index:1;min-height:40px;padding-block:4px;font-size:15px}
-.card .shot{margin:-14px -16px 12px;border-radius:12px 12px 0 0;aspect-ratio:2/1}
+.card .shot,.card .pic{margin:-14px -16px 12px;border-radius:12px 12px 0 0;aspect-ratio:2/1}
+.card .pic{max-width:none;background:var(--under);overflow:hidden}.card .pic img{width:100%;height:100%;object-fit:contain;border-radius:0}
 .end{margin-top:32px;border-top:1px solid var(--line);padding-top:8px}
 
 /* One idea or find */
@@ -198,6 +200,7 @@ const yt=it=>it.type==='term'?'https://www.youtube.com/results?search_query='+en
 const label=it=>it.kind==='research'?`<b class="find">${it.type==='term'?'Search term':'Video that blew up'}</b>`:it.track==='wild'?'<b class="wild">Outside the world</b>':'<b class="hard">Hardcore world</b>';
 const title=it=>it.type==='term'?'“'+it.title+'”':it.title;
 const shot=it=>it.type==='breakout'&&it.videoId?link(yt(it),`<img src="https://i.ytimg.com/vi/${encodeURIComponent(it.videoId)}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span>Watch on YouTube</span>`,'shot'):'';
+const pic=it=>it.picture?link('/pictures/'+encodeURIComponent(it.id),`<img src="/pictures/${encodeURIComponent(it.id)}" alt="Picture for ${E(it.title)}" loading="lazy" onerror="this.parentNode.remove()">`,'pic'):'';
 const facts=l=>`<dl class="facts">${l.map(([n,v])=>`<div><dt>${n}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>`;
 const para=(h,t)=>t?`<h3>${h}</h3><p class="prose">${rich(t)}</p>`:'';
 function meta(it,first=''){const m=it.kind==='research'?[it.type==='term'?'':[it.format==='Long'?'Long video':it.format,it.length].filter(Boolean).join(', '),it.published&&'Published '+day(it.published)]
@@ -235,7 +238,7 @@ function drawTodo(){const all=todo(),count=k=>all.filter(i=>need(i)===k).length;
  if(!it){set($('stage'),loaded?`<div class="done">${HILLS}<h2>Nothing waits for you</h2><p>${hold||'New ideas and research arrive every night.'}</p><p><a href="#videos">See the videos</a></p></div>`:'');set($('next'),'');return}
  const n=need(it),t=thread(it.id),talk=n==='reply'?t.slice(-2):t.slice(-1);
  const fresh=set($('stage'),`<div class="pile ${rest.length?'':'one'}"><article class="top" id="top" data-id="${E(it.id)}" tabindex="-1" aria-label="${E(it.title)}"><span class="hint l">Discard</span><span class="hint r">${n==='reply'?'Done':'Keep'}</span><div class="in">${meta(it,n==='reply'?'<b>Claude replied</b>':'')}<h2>${E(title(it))}</h2>`
- +(it.kind==='research'?research(it):`<p class="lead">${E(it.logline)}</p>${based(it)}`)+talk.map(p=>post(p)).join('')
+ +(it.kind==='research'?research(it):`${pic(it)}<p class="lead">${E(it.logline)}</p>${based(it)}`)+talk.map(p=>post(p)).join('')
  +(n==='reply'?`<div class="say"><label for="ans">Answer</label><textarea id="ans" placeholder="Leave it empty if there is nothing to add"></textarea><div class="row"><button data-send>Send</button></div></div>`:'')
  +(it.hasScript?`<details data-script="${E(it.id)}"><summary>Read the full script</summary><div></div></details>`:'')
  +`<div class="row" style="margin-bottom:4px;justify-content:space-between"><a class="quiet btn" href="#v-${E(it.id)}">Open${n==='reply'?'':' and comment'}</a>${rest.length?'<button class="quiet" data-later>Decide later</button>':''}</div></div>${acts(it)}</article></div>`);
@@ -246,7 +249,7 @@ function drawTodo(){const all=todo(),count=k=>all.filter(i=>need(i)===k).length;
 // ---- Lists ----
 const has=(it,q)=>!q||[it.title,it.logline,it.why,it.takeaway,it.channel].join(' ').toLowerCase().includes(q);
 function flag(it){const n=need(it);return waits(it)?'Waiting for Claude':n==='reply'?'Claude replied':n?'New, in To do':''}
-function tile(it,foot='',note=''){const f=gone.has(it.id)?'':flag(it),r=it.kind==='research';return `<article class="card">${r?shot(it):''}<div class="meta">${label(it)}${r?'':`<span>${E([it.format,it.length].filter(Boolean).join(', '))}</span>`}${f?`<b>${f}</b>`:''}</div><strong><a href="#v-${E(it.id)}">${E(title(it))}</a></strong>${note&&`<p class="because">${E(note)}</p>`}<p>${E(r?it.takeaway||it.why:it.logline)}</p><div class="foot"><span class="meta">${r?(it.type==='term'?`${num(it.medianViews)} typical views`:`${num(it.views)} views, ${E(it.times)} times normal`):(it.hasScript?'Full script':'')}</span>${foot}</div></article>`}
+function tile(it,foot='',note=''){const f=gone.has(it.id)?'':flag(it),r=it.kind==='research';return `<article class="card">${r?shot(it):pic(it)}<div class="meta">${label(it)}${r?'':`<span>${E([it.format,it.length].filter(Boolean).join(', '))}</span>`}${f?`<b>${f}</b>`:''}</div><strong><a href="#v-${E(it.id)}">${E(title(it))}</a></strong>${note&&`<p class="because">${E(note)}</p>`}<p>${E(r?it.takeaway||it.why:it.logline)}</p><div class="foot"><span class="meta">${r?(it.type==='term'?`${num(it.medianViews)} typical views`:`${num(it.views)} views, ${E(it.times)} times normal`):(it.hasScript?'Full script':'')}</span>${foot}</div></article>`}
 const fresh=(n,w)=>n?`<p class="note">${n===1?'One new '+w[0]+' waits':n+' new '+w[1]+' wait'} in <a href="#todo">To do</a>.</p>`:'';
 const bin='<p class="end"><a class="quiet btn" href="#discarded">See what was discarded</a></p>';
 function drawVideos(){const q=$('q-videos').value.trim().toLowerCase(),k=pick.videos;
@@ -265,7 +268,7 @@ function drawDiscarded(){const k=pick.discarded,all=[...gone.values()];
 // ---- One idea or find ----
 function drawItem(){const it=get(cur);if(!it){set($('d-head'),loaded?'<p>This is no longer on the board.</p>':'');set($('d-body'),'');set($('d-posts'),'');$('d-say').hidden=true;return}
  const off=gone.has(cur),n=off?'':need(it),video=it.kind==='videos';$('d-say').hidden=off;
- set($('d-head'),`${meta(it)}<h2>${E(title(it))}</h2>${video?`<p class="lead">${E(it.logline)}</p>${based(it)}`:''}`
+ set($('d-head'),`${meta(it)}<h2>${E(title(it))}</h2>${video?`${pic(it)}<p class="lead">${E(it.logline)}</p>${based(it)}`:''}`
  +(off?`<p>Discarded${it.discarded?' on '+E(day(it.discarded)):''}${it.discardReason?': '+E(it.discardReason):''}.</p><div class="row"><button class="go" data-restore="${E(it.id)}">Restore</button></div>`
  :`${n?acts(it).replace('class="acts"','class="row"'):''}<div class="row">${video&&n!=='idea'?`<select id="d-state" aria-label="Where the video is">${STATES.map(s=>`<option value="${s[0]}" ${state(it)===s?'selected':''}>${s[1]}</option>`).join('')}</select>`:''}${it.by==='sebastian'?'<button data-edit>Edit</button>':''}${n?'':'<button data-act="discard">Discard</button>'}</div>`)
  +(it.brief?`<p style="margin-top:12px">Brief for the editing PC: ${E(it.brief)}</p>`:''));
