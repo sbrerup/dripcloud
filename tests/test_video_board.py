@@ -1,4 +1,5 @@
 """Run: python -m unittest discover -s tests (requires PyYAML and kubectl)."""
+import base64
 import json
 import pathlib
 import subprocess
@@ -64,6 +65,25 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.call("DELETE", "/api/videos/a")[0], 204)
         self.assertEqual(self.call("GET", "/api/scripts/a")[0], 404)
         self.assertEqual([p["id"] for p in self.call("GET", "/api/board")[1]["posts"]], ["p2"])
+
+    def test_a_picture_is_served_as_an_image_and_stays_out_of_the_board(self):
+        picture = {"type": "image/png", "data": base64.b64encode(b"\x89PNG bytes").decode()}
+        self.call("PUT", "/api/videos/a", {"title": "A", "picture": True})
+        self.assertEqual(self.call("PUT", "/api/pictures/a", picture)[0], 200)
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.http.server_port}/pictures/a", timeout=5) as answer:
+            self.assertEqual((answer.headers["Content-Type"], answer.read()), ("image/png", b"\x89PNG bytes"))
+        self.assertNotIn(picture["data"], json.dumps(self.call("GET", "/api/board")[1]))
+        self.assertEqual(self.call("DELETE", "/api/videos/a")[0], 204)
+        self.assertEqual(self.call("GET", "/pictures/a")[0], 404)
+
+    def test_only_a_picture_is_taken_as_a_picture(self):
+        data = base64.b64encode(b"<script>").decode()
+        for doc in ({"type": "text/html", "data": data}, {"type": "image/svg+xml", "data": data}, {"type": "image/png"},
+                    {"type": "image/png", "data": "not base64"}, {"type": "image/png", "data": 1}, {"type": ["image/png"], "data": data}):
+            self.assertEqual(self.call("PUT", "/api/pictures/a", doc)[0], 400, doc)
+        self.call("PUT", "/api/pictures/a", {"type": "image/png", "data": data})
+        self.assertEqual(self.call("PATCH", "/api/pictures/a", {"type": "text/html"})[0], 400)
+        self.assertEqual(self.call("GET", "/api/pictures/a")[1]["type"], "image/png")
 
     def test_a_discarded_item_leaves_the_board_with_its_thread_and_comes_back(self):
         self.call("PUT", "/api/videos/a", {"title": "A"})

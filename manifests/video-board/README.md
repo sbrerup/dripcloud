@@ -7,6 +7,8 @@ A board for the ideas and research behind the GrumpyPsion videos, from idea to p
   a ConfigMap on the official Python image, so there is nothing to build.
 - The page opens on what waits for Sebastian, one card at a time. The videos in progress and
   the research that was kept have their own views. Discarding hides a card, it never deletes it.
+- A card can carry one picture, such as a meme to use. It is kept in the same store, up to
+  about 190 kB.
 - The data is one SQLite file on the claim `video-board-data`, which Argo CD never prunes.
 - There is no sign-in: whoever can open the page can change the board. The network policy
   lets only the Tailscale proxy in and nothing out.
